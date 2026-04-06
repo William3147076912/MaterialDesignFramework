@@ -1,0 +1,21 @@
+# Build artifacts
+bin/
+obj/
+artifacts/
+
+# IDE files
+.vs/
+.idea/
+*.user
+*.suo
+
+# Rider/ReSharper
+_ReSharper*/
+*.DotSettings.user
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

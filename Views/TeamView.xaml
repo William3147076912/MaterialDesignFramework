@@ -1,0 +1,118 @@
+<UserControl x:Class="MaterialDesignFramework.Views.TeamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:MaterialDesignFramework.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E6EBF7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*" />
+            <ColumnDefinition Width="1.35*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,18,0">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18" IsEnabled="{Binding CanManageTeam}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="新增成员" />
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="姓名" Text="{Binding NameInput, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="角色" Text="{Binding RoleInput}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="邮箱" Text="{Binding EmailInput}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="专注方向" Text="{Binding FocusAreaInput}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusInput}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="成员标识色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding AccentHexInput}"
+                              SelectedValuePath="Hex" />
+                    <Button Margin="0,16,0,0" Command="{Binding AddMemberCommand}" Style="{StaticResource MaterialDesignRaisedButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" Kind="AccountPlusOutline" />
+                            <TextBlock Text="添加成员" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="成员列表" />
+                    <TextBlock Margin="0,8,0,16" Foreground="#6D7694" FontSize="13" Text="团队信息会自动持久化，适合做轻量工作室名册。" />
+                    <ListBox ItemsSource="{Binding VisibleMembers}"
+                             SelectedItem="{Binding SelectedMember}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="44" Height="44" Background="{Binding AccentBrush}" CornerRadius="14">
+                                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold" Text="{Binding Initials}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <TextBlock Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Name}" />
+                                            <TextBlock Margin="0,4,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Role}" />
+                                            <TextBlock Margin="0,4,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding Status}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Column="1">
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding SelectedMember, Converter={StaticResource NullToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center">
+                    <materialDesign:PackIcon Width="44" Height="44" HorizontalAlignment="Center" Foreground="#A5AEC9" Kind="AccountOutline" />
+                    <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="#18213D" FontSize="18" FontWeight="SemiBold" Text="暂未选中成员" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding CanManageTeam}"
+                    Visibility="{Binding SelectedMember, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="成员详情" />
+                        <Button DockPanel.Dock="Right"
+                                Command="{Binding RemoveMemberCommand}"
+                                CommandParameter="{Binding SelectedMember}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}">
+                            <TextBlock Text="删除成员" />
+                        </Button>
+                    </DockPanel>
+
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="姓名" Text="{Binding SelectedMember.Name}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="角色" Text="{Binding SelectedMember.Role}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="邮箱" Text="{Binding SelectedMember.Email}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="专注方向" Text="{Binding SelectedMember.FocusArea}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedMember.Status}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="成员标识色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding SelectedMember.AccentHex}"
+                              SelectedValuePath="Hex" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

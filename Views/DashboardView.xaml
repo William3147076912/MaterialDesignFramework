@@ -1,0 +1,209 @@
+<UserControl x:Class="MaterialDesignFramework.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E6EBF7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="24" />
+            <Setter Property="materialDesign:ElevationAssist.Elevation" Value="Dp1" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,0,10">
+            <Border Margin="0,0,0,22"
+                    Padding="28"
+                    Background="#18213D"
+                    CornerRadius="28">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Foreground="#A7B3D9" FontSize="13" Text="{Binding TodayText}" />
+                        <TextBlock Margin="0,10,0,0" Foreground="White" FontSize="28" FontWeight="SemiBold" Text="{Binding Greeting}" />
+                        <TextBlock Margin="0,10,0,0"
+                                   Foreground="#D8E0F7"
+                                   FontSize="14"
+                                   Text="{Binding HeroTitle}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,18,0,0" Foreground="White" FontSize="13" Text="{Binding HeroSubtitle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1"
+                            Width="260"
+                            Margin="24,0,0,0"
+                            Padding="20"
+                            Background="#243056"
+                            CornerRadius="22">
+                        <StackPanel>
+                            <TextBlock Foreground="#A7B3D9" FontSize="13" Text="工作区健康度" />
+                            <TextBlock Margin="0,10,0,0" Foreground="White" FontSize="30" FontWeight="SemiBold" Text="{Binding HeroProgress}" />
+                            <TextBlock Margin="0,6,0,0" Foreground="#D8E0F7" FontSize="13" Text="{Binding HeroProgressText}" />
+                            <ProgressBar Margin="0,16,0,0" Maximum="100" Value="{Binding HeroProgress, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Metrics}" Margin="0,0,0,22">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,18,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="52" Height="52" Background="{Binding AccentBrush}" CornerRadius="16">
+                                    <materialDesign:PackIcon Width="24"
+                                                             Height="24"
+                                                             HorizontalAlignment="Center"
+                                                             VerticalAlignment="Center"
+                                                             Foreground="White"
+                                                             Kind="{Binding IconKind}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                                    <TextBlock Foreground="#6D7694" FontSize="13" Text="{Binding Title}" />
+                                    <TextBlock Margin="0,8,0,4" Foreground="#18213D" FontSize="28" FontWeight="SemiBold" Text="{Binding Value}" />
+                                    <TextBlock Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding Caption}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.25*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Margin="0,0,20,0">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="重点项目" />
+                            <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="这里会根据当前数据自动汇总优先级更高、完成度更靠前的项目。" />
+                            <ItemsControl ItemsSource="{Binding HighlightProjects}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,16" Padding="18" Background="#F8FAFF" CornerRadius="18">
+                                            <StackPanel>
+                                                <DockPanel LastChildFill="False">
+                                                    <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="16" FontWeight="SemiBold" Text="{Binding Title}" />
+                                                    <Border DockPanel.Dock="Right"
+                                                            Padding="10,4"
+                                                            Margin="12,0,0,0"
+                                                            Background="{Binding AccentBrush}"
+                                                            CornerRadius="999"
+                                                            HorizontalAlignment="Right">
+                                                        <TextBlock Foreground="White" FontSize="12" Text="{Binding Stage}" />
+                                                    </Border>
+                                                </DockPanel>
+                                                <TextBlock Margin="0,8,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Description}" TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,12,0,0" Foreground="#18213D" FontSize="13" Text="{Binding Owner, StringFormat=负责人：{0}}" />
+                                                <ProgressBar Margin="0,12,0,0" Maximum="100" Value="{Binding Completion, Mode=OneWay}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="优先任务" />
+                            <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="直接从项目任务池里提取最近要处理的事项。" />
+                            <ItemsControl ItemsSource="{Binding PriorityTasks}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,14" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                                    <TextBlock Margin="0,6,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Assignee, StringFormat=执行人：{0}}" />
+                                                    <TextBlock Margin="0,4,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding DueText}" />
+                                                    <ProgressBar Margin="0,10,0,0" Maximum="100" Value="{Binding Progress, Mode=OneWay}" />
+                                                </StackPanel>
+                                                <Border Grid.Column="1" Width="12" Height="12" Margin="16,4,0,0" Background="{Binding AccentBrush}" CornerRadius="999" VerticalAlignment="Top" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="近期日程" />
+                            <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="按时间顺序展示最近几条安排，适合快速查看今天的节奏。" />
+                            <ItemsControl ItemsSource="{Binding UpcomingEvents}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,14" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                                <TextBlock Margin="0,6,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding TimeRange}" />
+                                                <TextBlock Margin="0,4,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Location}" />
+                                                <TextBlock Margin="0,4,0,0" Foreground="#6D7694" FontSize="12" Text="{Binding Notes}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="最新动态" />
+                            <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="新增、删除和编辑都会被写入活动流，方便回看最近发生了什么。" />
+                            <ItemsControl ItemsSource="{Binding RecentActivities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="22" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <Ellipse Width="10" Height="10" Fill="{Binding AccentBrush}" />
+                                                <Border Width="2" Height="52" Margin="4,8,0,0" Background="#E1E7F5" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding TimeText}" />
+                                                <TextBlock Margin="0,4,0,0" Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                                <TextBlock Margin="0,6,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Description}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

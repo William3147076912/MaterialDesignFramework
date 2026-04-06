@@ -1,0 +1,121 @@
+<UserControl x:Class="MaterialDesignFramework.Views.ScheduleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:MaterialDesignFramework.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E6EBF7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*" />
+            <ColumnDefinition Width="1.35*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,18,0">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18" IsEnabled="{Binding CanManageSchedule}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="新增日程" />
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="标题" Text="{Binding TitleInput, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="地点" Text="{Binding LocationInput}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding CategoryInput}" />
+                    <DatePicker Margin="0,12,0,0" SelectedDate="{Binding StartInput}" />
+                    <DatePicker Margin="0,12,0,0" SelectedDate="{Binding EndInput}" />
+                    <TextBox Margin="0,12,0,0"
+                             materialDesign:HintAssist.Hint="备注"
+                             Text="{Binding NotesInput}"
+                             AcceptsReturn="True"
+                             MinHeight="90"
+                             TextWrapping="Wrap" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="日程标识色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding AccentHexInput}"
+                              SelectedValuePath="Hex" />
+                    <Button Margin="0,16,0,0" Command="{Binding AddEventCommand}" Style="{StaticResource MaterialDesignRaisedButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" Kind="CalendarPlus" />
+                            <TextBlock Text="添加日程" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="日程列表" />
+                    <TextBlock Margin="0,8,0,16" Foreground="#6D7694" FontSize="13" Text="支持按时间排序和关键字筛选。" />
+                    <ListBox ItemsSource="{Binding VisibleItems}"
+                             SelectedItem="{Binding SelectedEvent}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                    <StackPanel>
+                                        <TextBlock Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                        <TextBlock Margin="0,6,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding TimeRange}" />
+                                        <TextBlock Margin="0,4,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Location}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Column="1">
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding SelectedEvent, Converter={StaticResource NullToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center">
+                    <materialDesign:PackIcon Width="44" Height="44" HorizontalAlignment="Center" Foreground="#A5AEC9" Kind="CalendarBlankOutline" />
+                    <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="#18213D" FontSize="18" FontWeight="SemiBold" Text="暂时没有选中日程" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding CanManageSchedule}"
+                    Visibility="{Binding SelectedEvent, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="日程详情" />
+                        <Button DockPanel.Dock="Right"
+                                Command="{Binding RemoveEventCommand}"
+                                CommandParameter="{Binding SelectedEvent}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}">
+                            <TextBlock Text="删除日程" />
+                        </Button>
+                    </DockPanel>
+
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="标题" Text="{Binding SelectedEvent.Title}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="地点" Text="{Binding SelectedEvent.Location}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedEvent.Category}" />
+                    <DatePicker Margin="0,12,0,0" SelectedDate="{Binding SelectedEvent.Start}" />
+                    <DatePicker Margin="0,12,0,0" SelectedDate="{Binding SelectedEvent.End}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="日程标识色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding SelectedEvent.AccentHex}"
+                              SelectedValuePath="Hex" />
+                    <TextBox Margin="0,12,0,0"
+                             materialDesign:HintAssist.Hint="备注"
+                             Text="{Binding SelectedEvent.Notes}"
+                             AcceptsReturn="True"
+                             MinHeight="120"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

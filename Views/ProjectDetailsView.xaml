@@ -1,0 +1,201 @@
+<UserControl x:Class="MaterialDesignFramework.Views.ProjectDetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:MaterialDesignFramework.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E6EBF7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="当前项目" />
+                        <ComboBox Margin="0,16,0,0"
+                                  ItemsSource="{Binding Projects}"
+                                  SelectedItem="{Binding SelectedProject}"
+                                  DisplayMemberPath="Title" />
+                        <Border Margin="0,18,0,0"
+                                Padding="22"
+                                Background="#18213D"
+                                CornerRadius="24"
+                                Visibility="{Binding SelectedProject, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                            <StackPanel>
+                                <TextBlock Foreground="White" FontSize="26" FontWeight="SemiBold" Text="{Binding SelectedProject.Title}" />
+                                <TextBlock Margin="0,10,0,0" Foreground="#D8E0F7" FontSize="14" Text="{Binding SelectedProject.Description}" TextWrapping="Wrap" />
+                                <StackPanel Margin="0,18,0,0" Orientation="Horizontal">
+                                    <Border Padding="12,6" Background="{Binding SelectedProject.AccentBrush}" CornerRadius="999">
+                                        <TextBlock Foreground="White" FontSize="12" Text="{Binding SelectedProject.Stage}" />
+                                    </Border>
+                                    <Border Margin="12,0,0,0" Padding="12,6" Background="#243056" CornerRadius="999">
+                                        <TextBlock Foreground="#D8E0F7" FontSize="12" Text="{Binding SelectedProject.Owner, StringFormat=负责人：{0}}" />
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Metrics}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="46" Height="46" Background="{Binding AccentBrush}" CornerRadius="14">
+                                            <materialDesign:PackIcon Width="20"
+                                                                     Height="20"
+                                                                     HorizontalAlignment="Center"
+                                                                     VerticalAlignment="Center"
+                                                                     Foreground="White"
+                                                                     Kind="{Binding IconKind}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                            <TextBlock Foreground="#6D7694" FontSize="12" Text="{Binding Title}" />
+                                            <TextBlock Margin="0,6,0,4" Foreground="#18213D" FontSize="24" FontWeight="SemiBold" Text="{Binding Value}" />
+                                            <TextBlock Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding Caption}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="任务状态流转" />
+                        <Border DockPanel.Dock="Right" Padding="10,4" Background="#EEF2FF" CornerRadius="999">
+                            <TextBlock Foreground="#18213D" FontSize="12" Text="可直接推进或回退任务状态" />
+                        </Border>
+                    </DockPanel>
+                    <TextBlock Margin="0,8,0,20"
+                               Foreground="#6D7694"
+                               FontSize="13"
+                               Text="这块是轻量看板，适合快速推进任务，不需要切来切去修改状态字段。" />
+
+                    <ItemsControl ItemsSource="{Binding StatusColumns}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,18,0" Padding="16" Background="#F8FAFF" CornerRadius="20">
+                                    <StackPanel>
+                                        <Border Padding="10,5" Background="{Binding AccentHex}" CornerRadius="999">
+                                            <TextBlock Foreground="White" FontSize="12" HorizontalAlignment="Center" Text="{Binding Title}" />
+                                        </Border>
+                                        <ItemsControl Margin="0,16,0,0" ItemsSource="{Binding Tasks}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="0,0,0,12" Padding="14" Background="White" CornerRadius="16" BorderBrush="#E6EBF7" BorderThickness="1">
+                                                        <StackPanel>
+                                                            <TextBlock Foreground="#18213D" FontSize="14" FontWeight="SemiBold" Text="{Binding Title}" TextWrapping="Wrap" />
+                                                            <TextBlock Margin="0,6,0,0" Foreground="#6D7694" FontSize="12" Text="{Binding Assignee}" />
+                                                            <TextBlock Margin="0,4,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding DueText}" />
+                                                            <ProgressBar Margin="0,10,0,0" Maximum="100" Value="{Binding Progress}" />
+                                                            <DockPanel Margin="0,12,0,0" LastChildFill="False">
+                                                                <Button DockPanel.Dock="Left"
+                                                                        Command="{Binding DataContext.RewindTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        IsEnabled="{Binding DataContext.CanManageTasks, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        Style="{StaticResource MaterialDesignOutlinedButton}">
+                                                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowLeft" />
+                                                                </Button>
+                                                                <Button DockPanel.Dock="Right"
+                                                                        Margin="10,0,0,0"
+                                                                        Command="{Binding DataContext.AdvanceTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        IsEnabled="{Binding DataContext.CanManageTasks, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        Style="{StaticResource MaterialDesignRaisedButton}">
+                                                                    <materialDesign:PackIcon Width="16" Height="16" Kind="ArrowRight" />
+                                                                </Button>
+                                                            </DockPanel>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*" />
+                    <ColumnDefinition Width="1*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,18,0">
+                    <StackPanel>
+                        <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="状态分布图" />
+                        <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="查看任务在不同阶段的分布情况。" />
+                        <ItemsControl ItemsSource="{Binding StatusChartBars}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,14">
+                                        <DockPanel LastChildFill="False">
+                                            <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="13" Text="{Binding Label}" />
+                                            <TextBlock DockPanel.Dock="Right" Foreground="#6D7694" FontSize="12" Text="{Binding Value}" />
+                                        </DockPanel>
+                                        <Border Height="16" Margin="0,8,0,0" Background="#EEF2FF" CornerRadius="999">
+                                            <Border Width="{Binding Width}" Height="16" Background="{Binding AccentBrush}" CornerRadius="999" HorizontalAlignment="Left" />
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Foreground="#18213D" FontSize="22" FontWeight="SemiBold" Text="优先级分布图" />
+                        <TextBlock Margin="0,8,0,20" Foreground="#6D7694" FontSize="13" Text="帮助你快速判断项目当前的处理压力。" />
+                        <ItemsControl ItemsSource="{Binding PriorityChartBars}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,14">
+                                        <DockPanel LastChildFill="False">
+                                            <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="13" Text="{Binding Label}" />
+                                            <TextBlock DockPanel.Dock="Right" Foreground="#6D7694" FontSize="12" Text="{Binding Value}" />
+                                        </DockPanel>
+                                        <Border Height="16" Margin="0,8,0,0" Background="#EEF2FF" CornerRadius="999">
+                                            <Border Width="{Binding Width}" Height="16" Background="{Binding AccentBrush}" CornerRadius="999" HorizontalAlignment="Left" />
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,196 @@
+<UserControl x:Class="MaterialDesignFramework.Views.ProjectsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:MaterialDesignFramework.Converters"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E6EBF7" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="Padding" Value="22" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.05*" />
+            <ColumnDefinition Width="1.2*" />
+            <ColumnDefinition Width="1.15*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,0,18,0">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18" IsEnabled="{Binding CanManageProjects}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="创建项目" />
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="项目名称" Text="{Binding ProjectTitle, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="负责人" Text="{Binding ProjectOwner}" />
+                    <TextBox Margin="0,12,0,0"
+                             materialDesign:HintAssist.Hint="项目描述"
+                             Text="{Binding ProjectDescription}"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             MinHeight="96" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding StageOptions}" SelectedItem="{Binding ProjectStage}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding ProjectPriority}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="项目主题色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding ProjectAccentHex}"
+                              SelectedValuePath="Hex" />
+                    <Button Margin="0,16,0,0" Command="{Binding AddProjectCommand}" Style="{StaticResource MaterialDesignRaisedButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" Kind="Plus" />
+                            <TextBlock Text="新增项目" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="项目列表" />
+                    <TextBlock Margin="0,8,0,16" Foreground="#6D7694" FontSize="13" Text="点击任意项目可在中间直接编辑内容。" />
+                    <ListBox ItemsSource="{Binding VisibleProjects}"
+                             SelectedItem="{Binding SelectedProject}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                    <StackPanel>
+                                        <DockPanel LastChildFill="False">
+                                            <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                            <Border DockPanel.Dock="Right"
+                                                    Padding="10,4"
+                                                    Margin="12,0,0,0"
+                                                    Background="{Binding AccentBrush}"
+                                                    CornerRadius="999"
+                                                    HorizontalAlignment="Right">
+                                                <TextBlock Foreground="White" FontSize="12" Text="{Binding Stage}" />
+                                            </Border>
+                                        </DockPanel>
+                                        <TextBlock Margin="0,8,0,0" Foreground="#6D7694" FontSize="13" Text="{Binding Owner, StringFormat=负责人：{0}}" />
+                                        <ProgressBar Margin="0,10,0,0" Maximum="100" Value="{Binding Completion, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Grid Grid.Column="1" Margin="0,0,18,0">
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding SelectedProject, Converter={StaticResource NullToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center">
+                    <materialDesign:PackIcon Width="44" Height="44" HorizontalAlignment="Center" Foreground="#A5AEC9" Kind="FolderOutline" />
+                    <TextBlock Margin="0,12,0,0" HorizontalAlignment="Center" Foreground="#18213D" FontSize="18" FontWeight="SemiBold" Text="还没有选中项目" />
+                    <TextBlock Margin="0,8,0,0" HorizontalAlignment="Center" Foreground="#6D7694" FontSize="13" Text="从左侧选一个项目，或先创建新的项目。" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding CanManageProjects}"
+                    Visibility="{Binding SelectedProject, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="项目详情" />
+                        <Button DockPanel.Dock="Right"
+                                Command="{Binding RemoveProjectCommand}"
+                                CommandParameter="{Binding SelectedProject}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" Kind="DeleteOutline" />
+                                <TextBlock Text="删除项目" />
+                            </StackPanel>
+                        </Button>
+                    </DockPanel>
+
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="项目名称" Text="{Binding SelectedProject.Title}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="负责人" Text="{Binding SelectedProject.Owner}" />
+                    <TextBox Margin="0,12,0,0"
+                             materialDesign:HintAssist.Hint="项目描述"
+                             Text="{Binding SelectedProject.Description}"
+                             AcceptsReturn="True"
+                             MinHeight="120"
+                             TextWrapping="Wrap" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding StageOptions}" SelectedItem="{Binding SelectedProject.Stage}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedProject.Priority}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="项目主题色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding SelectedProject.AccentHex}"
+                              SelectedValuePath="Hex" />
+                    <Slider Margin="0,16,0,0" Maximum="100" Value="{Binding SelectedProject.Completion}" />
+                    <TextBlock Margin="0,8,0,0"
+                               Foreground="#6D7694"
+                               FontSize="12"
+                               Text="{Binding SelectedProject.Completion, StringFormat=当前完成度：{0}%}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Column="2">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18" IsEnabled="{Binding CanManageTasks}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="新增任务" />
+                    <TextBox Margin="0,16,0,0" materialDesign:HintAssist.Hint="任务标题" Text="{Binding TaskTitle, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,12,0,0" materialDesign:HintAssist.Hint="执行人" Text="{Binding TaskAssignee}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding TaskStatus}" />
+                    <ComboBox Margin="0,12,0,0" ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding TaskPriority}" />
+                    <DatePicker Margin="0,12,0,0" SelectedDate="{Binding TaskDueDate}" />
+                    <ComboBox Margin="0,12,0,0"
+                              materialDesign:HintAssist.Hint="任务标识色"
+                              ItemsSource="{Binding AccentPalette}"
+                              SelectedValue="{Binding TaskAccentHex}"
+                              SelectedValuePath="Hex" />
+                    <Button Margin="0,16,0,0" Command="{Binding AddTaskCommand}" Style="{StaticResource MaterialDesignRaisedButton}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="18" Height="18" Margin="0,0,8,0" Kind="PlusCircleOutline" />
+                            <TextBlock Text="加入任务列表" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Foreground="#18213D" FontSize="20" FontWeight="SemiBold" Text="任务清单" />
+                    <TextBlock Margin="0,8,0,16" Foreground="#6D7694" FontSize="13" Text="任务内容会自动保存，你也可以直接在项目详情页调整进度。" />
+                    <ItemsControl ItemsSource="{Binding VisibleTasks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,12" Padding="16" Background="#F8FAFF" CornerRadius="18">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Foreground="#18213D" FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" />
+                                            <TextBlock Margin="0,6,0,0" Foreground="#6D7694" FontSize="12" Text="{Binding Assignee, StringFormat=执行人：{0}}" />
+                                            <TextBlock Margin="0,4,0,0" Foreground="{Binding AccentBrush}" FontSize="12" Text="{Binding DueText}" />
+                                            <ProgressBar Margin="0,10,0,0" Maximum="100" Value="{Binding Progress}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1"
+                                                Command="{Binding DataContext.RemoveTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource MaterialDesignFlatButton}">
+                                            <materialDesign:PackIcon Width="18" Height="18" Kind="DeleteOutline" />
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>
